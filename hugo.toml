@@ -1,0 +1,8 @@
+baseURL = 'https://example.org/'
+languageCode = 'ja'
+title = 'Kimagurenaru Blog'
+theme = 'hugo-theme-yue'
+
+[params]
+_merge = 'deep'
+author = 'ru3'
