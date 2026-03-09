@@ -1,0 +1,13 @@
+<script>
+(async () => {
+  const el = document.getElementById('access-counter');
+  if (!el) return;
+  try {
+    const res = await fetch('/api/counter', { method: 'POST' });
+    const data = await res.json();
+    el.textContent = data.count + ' views';
+  } catch {
+    // エラー時は非表示のまま
+  }
+})();
+</script>

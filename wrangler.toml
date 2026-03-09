@@ -1,0 +1,10 @@
+name = "kimagurenaru-blog"
+main = "worker/index.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./public"
+
+[[kv_namespaces]]
+binding = "COUNTER"
+id = "<KV namespace ID>"  # wrangler kv namespace create COUNTER で生成して差し替える
