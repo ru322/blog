@@ -6,5 +6,5 @@ compatibility_date = "2025-01-01"
 directory = "./public"
 
 [[kv_namespaces]]
-binding = "COUNTER"
-id = "<KV namespace ID>"  # wrangler kv namespace create COUNTER で生成して差し替える
+binding = "ACCESS_COUNTER"
+id = "bbaa0b25d5db4b4cb8c635290b916101"
