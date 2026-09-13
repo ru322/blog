@@ -7,9 +7,12 @@
     "cf-typegen": "wrangler types --env-interface CloudflareBindings"
   },
   "dependencies": {
+    "@mizchi/markdown": "^0.8.3",
     "hono": "^4.13.7"
   },
   "devDependencies": {
+    "@types/node": "^24.13.4",
+    "gray-matter": "^4.0.3",
     "wrangler": "^4.110.0"
   }
 }

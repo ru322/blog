@@ -12,6 +12,7 @@ export const Layout: FC = ({ children }) => {
                     <div>
                         <a href="/">Home</a >
                         <a href="/tags">Blog</a>
+                        <a href="/chirashinoura">チラシの裏</a>
                         <a href="/about">About Me</a>
                     </div>
                 </header>
