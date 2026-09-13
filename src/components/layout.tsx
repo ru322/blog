@@ -5,11 +5,15 @@ export const Layout: FC = ({ children }) => {
         <html>
             <head>
                 <meta charSet="UTF-8" />
-                <title>My Blog</title>
+                <title>ru3の沈殿</title>
             </head>
             <body>
                 <header>
-                    <h1>My Blog</h1>
+                    <div>
+                        <a href="/">Home</a >
+                        <a href="/tags">Blog</a>
+                        <a href="/about">About Me</a>
+                    </div>
                 </header>
                 <main>{children}</main>
                 <footer>
