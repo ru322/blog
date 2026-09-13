@@ -1,15 +1,15 @@
 import {FC} from 'hono/jsx'
 
-export const Layout: FC = ({ children, title }) => {
+export const Layout: FC = ({ children }) => {
     return (
         <html>
             <head>
                 <meta charSet="UTF-8" />
-                <title>{title}</title>
+                <title>My Blog</title>
             </head>
             <body>
                 <header>
-                    <h1>{title}</h1>
+                    <h1>My Blog</h1>
                 </header>
                 <main>{children}</main>
                 <footer>

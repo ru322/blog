@@ -1,9 +1,9 @@
 import { jsxRenderer } from "hono/jsx-renderer"
 import { Layout } from "./layout"
 
-export const renderer = jsxRenderer(({children, title}) => {
+export const renderer = jsxRenderer(({children}) => {
     return (
-        <Layout title={title}>
+        <Layout>
             {children}
         </Layout>
     )
