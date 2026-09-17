@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'; 
+import { readFile, writeFile, mkdir, readdir, cp, stat} from 'node:fs/promises'; 
 import { toHtml} from '@mizchi/markdown'
 import  matter from 'gray-matter';
 type Post = {
@@ -8,45 +8,57 @@ type Post = {
     date: string;
     tags: string[];
     visibility: string;
-    html: string;
 }
 
+export async function build(contentsDir: URL, outputDir: URL) {
+    const posts: Post[] = [];
 
-const contentsDir = new URL('../src/contents', import.meta.url);
-const outputDir = new URL('../src/generated', import.meta.url);
+    const entries = await readdir(contentsDir, { withFileTypes: true });
 
-const posts: Post[] = [];
+    for( const entry of entries) {
+        if(!entry.isDirectory()) continue;
 
-const entries = await readdir(contentsDir, { withFileTypes: true });
+        const file = new URL(
+            `${encodeURIComponent(entry.name)}/index.md`,
+            contentsDir
+        )
+        const markdown = await readFile(file, 'utf-8');
+        const { slug, title, description, date, tags, visibility } = matter(markdown).data;
+        const html = toHtml(markdown);
+        
 
-for( const entry of entries) {
-    if(!entry.isDirectory()) continue;
+        posts.push({
+            slug,
+            title,
+            description,
+            date,
+            tags,
+            visibility,
+        })
 
-    const file = new URL(
-        `${encodeURIComponent(entry.name)}/index.md`,
-        contentsDir
+        const directory = `${encodeURIComponent(entry.name)}/`;
+        const articleOutputDir = new URL(directory, outputDir);
+        await mkdir(articleOutputDir, { recursive: true });
+        await writeFile(new URL('index.html', articleOutputDir), html);
+
+        await cp(
+            new URL(directory, contentsDir),
+            new URL(directory, outputDir),
+            { 
+                recursive: true,
+                filter: async (source) =>
+                    (await stat(source)).isDirectory() || /\.(png|jpg|jpeg|gif|svg|webp)$/.test(source),
+            }
+        )
+    }
+
+    posts.sort((a, b) => 
+        b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug),
     )
-    const markdown = await readFile(file, 'utf-8');
-    const { slug, title, description, date, tags, visibility } = matter(markdown).data;
-    const html = toHtml(markdown);
-    
-    posts.push({
-        slug,
-        title,
-        description,
-        date,
-        tags,
-        visibility,
-        html
-    })
+
+    await mkdir(outputDir, { recursive: true });
+    await writeFile(
+        new URL('posts.json', outputDir),
+        JSON.stringify(posts, null, 2),
+    )
 }
-
-posts.sort((a, b) => 
-    b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug),
-)
-
-await mkdir(outputDir, { recursive: true });
-await writeFile(
-    new URL('posts.json', outputDir),
-    JSON.stringify(posts, null, 2),
-)
