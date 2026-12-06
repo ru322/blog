@@ -1,31 +1,36 @@
-type Post = {
-    slug: string;
-    title: string;
-    description: string;
-    date: string;
-    tags: string[];
-    visibility: string;
-}
+import type { Post } from '../lib/posts';
 
 type PostListProps = {
     posts: Post[];
-}
-export default function PostList({ posts }: PostListProps){
+    heading?: string;
+};
+
+export default function PostList({ posts, heading = '記事一覧' }: PostListProps) {
     return (
-        <>
-            <section>
-                <h1>記事一覧</h1>
-                {
-                    posts.map((post) => (
-                        <article key={post.slug}>
-                            <h2>
-                                <a href={`/posts/${post.slug}`}>{post.title}</a>
-                            </h2>
-                            <time datetime={post.date}>{post.date}</time>
-                        </article>
-                    ))
-                }
-            </section>
-        </>
+        <section>
+            <h1>{heading}</h1>
+            {posts.length === 0 ? (
+                <p>記事がありません。</p>
+            ) : (
+                posts.map((post) => (
+                    <article key={post.slug}>
+                        <h2>
+                            <a href={`/posts/${encodeURIComponent(post.slug)}`}>{post.title}</a>
+                        </h2>
+                        <time datetime={post.date}>{post.date}</time>
+                        {post.description && <p>{post.description}</p>}
+                        {post.tags.length > 0 && (
+                            <ul>
+                                {post.tags.map((tag) => (
+                                    <li key={tag}>
+                                        <a href={`/tags/${encodeURIComponent(tag)}`}>{tag}</a>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </article>
+                ))
+            )}
+        </section>
     );
 }

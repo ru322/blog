@@ -1,6 +1,9 @@
 # prod
 dist/
 
+# generated
+src/generated/
+
 # dev
 .yarn/
 !.yarn/releases
@@ -14,6 +17,9 @@ dist/
 # deps
 node_modules/
 .wrangler
+
+# direnv
+.direnv/
 
 # env
 .env
