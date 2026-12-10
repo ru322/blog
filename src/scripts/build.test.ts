@@ -128,3 +128,58 @@ test('段落内の単一改行を <br /> に変換しコードブロックとネ
         await rm(temp, { recursive: true, force: true });
     }
 })
+
+test('2行以上の連続空行を <br /> で反映し先頭末尾とコードブロック内は維持', async () => {
+    const temp = await mkdtemp(join(tmpdir(), 'blog-build-blank-lines-'));
+    const root = pathToFileURL(temp + '/');
+    const contentsDir = new URL('contents/', root);
+    const outputDir = new URL('generated/', root);
+    const articleDir = new URL('blanks-post/', contentsDir);
+
+    try {
+        await mkdir(articleDir, { recursive: true });
+        await writeFile(
+            new URL('index.md', articleDir),
+            [
+                '---',
+                "title: 'blanks'",
+                "date: '2026-01-01'",
+                '---',
+                '',
+                '',
+                'A',
+                '',
+                'B',
+                '',
+                '',
+                'C',
+                '',
+                '',
+                '',
+                'D',
+                '',
+                '```',
+                'line1',
+                '',
+                '',
+                'line2',
+                '```',
+                '',
+                '',
+            ].join('\n'),
+        );
+
+        await build(contentsDir, outputDir);
+
+        const html = await readFile(
+            new URL('blanks-post/index.html', outputDir),
+            'utf-8',
+        );
+        assert.equal(
+            html,
+            '<p>A</p>\n<p>B</p>\n<br />\n<p>C</p>\n<br />\n<br />\n<p>D</p>\n<pre><code>line1\n\n\nline2\n</code></pre>\n',
+        );
+    } finally {
+        await rm(temp, { recursive: true, force: true });
+    }
+})
