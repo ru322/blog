@@ -1,4 +1,4 @@
-import type { FC } from 'hono/jsx';
+import type { FC, PropsWithChildren } from 'hono/jsx';
 
 const styles = `
 * { box-sizing: border-box; }
@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 `.trim();
 
-export const Layout: FC<{ math?: boolean }> = ({ children, math }) => {
+export const Layout: FC<PropsWithChildren<{ math?: boolean }>> = ({ children, math }) => {
     return (
         <html lang="ja">
             <head>
