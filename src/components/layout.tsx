@@ -49,8 +49,6 @@ section > article {
 }
 section > article h2 { margin-block: 0 0.25rem; }
 article > header {
-    border-bottom: 1px solid #ddd;
-    padding-bottom: 0.75rem;
     margin-bottom: 2rem;
 }
 article > ul, article > header > ul {
