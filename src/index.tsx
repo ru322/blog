@@ -56,6 +56,7 @@ app.get('/posts/:slug', async (c) => {
     return c.render(<PostPage post={post} html={await response.text()} />, { math: post.math });
 });
 
+
 app.get('/tags', async (c) => {
     const tags = countTags(publicPosts(await loadPosts(c)));
     return c.render(<Tags tags={tags} />);
