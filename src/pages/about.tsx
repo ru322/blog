@@ -3,8 +3,8 @@ import type { FC } from 'hono/jsx';
 export const About: FC = () => {
     return (
         <section>
-            <h1>About Me</h1>
-            <p>ru322 のブログです。</p>
+            <h1>About</h1>
+            <p>TUATMCC所属のru3です。</p>
         </section>
     );
 };
