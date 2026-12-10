@@ -29,6 +29,8 @@ app.use('*', jsxRenderer(({ children, math }) => {
     );
 }));
 
+app.get('/', (c) => c.redirect(BASE_PATH));
+
 const blog = app.basePath(BASE_PATH);
 
 blog.get('/', async (c) => {
