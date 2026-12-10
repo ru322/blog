@@ -51,6 +51,11 @@ section > article h2 { margin-block: 0 0.25rem; }
 article > header {
     margin-bottom: 2rem;
 }
+article > header > h1 + p,
+article > time {
+    display: block;
+    text-align: right;
+}
 article > ul, article > header > ul {
     display: flex;
     flex-wrap: wrap;
