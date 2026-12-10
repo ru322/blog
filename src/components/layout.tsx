@@ -9,7 +9,7 @@ body {
     background: #fff;
     color: #222;
     font-family: system-ui, -apple-system, sans-serif;
-    line-height: 1.75;
+    line-height: 1.55;
     overflow-wrap: break-word;
 }
 a { color: #0044cc; }
@@ -32,19 +32,22 @@ body > footer {
     color: #666;
 }
 h1 { font-size: 1.5rem; border-bottom: 1px solid #ddd; padding-bottom: 0.25rem; }
-h2 { font-size: 1.2rem; margin-top: 1.75rem; }
-h3 { font-size: 1.05rem; margin-top: 1.5rem; }
+h2 { font-size: 1.2rem; margin-top: 1.5rem; }
+h3 { font-size: 1.05rem; margin-top: 1.25rem; }
+p, ul, ol { margin-block: 0.6rem; }
 time { font-size: 0.875rem; color: #666; }
 section > article {
     border-bottom: 1px dotted #ccc;
-    padding-bottom: 1rem;
-    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1rem;
 }
+section > article h2 { margin-block: 0 0.25rem; }
 article > ul, article > header > ul {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     list-style: none;
+    margin-block: 0.4rem 0;
     padding: 0;
     font-size: 0.875rem;
 }
