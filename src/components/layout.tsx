@@ -1,11 +1,16 @@
-import type { FC } from 'hono/jsx';
+import type { FC, PropsWithChildren } from 'hono/jsx';
 
 const styles = `
 * { box-sizing: border-box; }
 body {
     max-width: 720px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
     margin: 0 auto;
-    padding: 1.5rem clamp(1rem, 4vw, 2rem) 3rem;
+    padding: 1.5rem clamp(1rem, 4vw, 2rem) 2rem;
     background: #fff;
     color: #222;
     font-family: system-ui, -apple-system, sans-serif;
@@ -66,9 +71,24 @@ blockquote {
     border-left: 3px solid #ccc;
     color: #555;
 }
+.katex-display { overflow-x: auto; overflow-y: hidden; }
 `.trim();
 
-export const Layout: FC = ({ children }) => {
+const katexInitScript = `
+document.addEventListener('DOMContentLoaded', () => {
+    renderMathInElement(document.querySelector('main') ?? document.body, {
+        delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\\\(', right: '\\\\)', display: false },
+            { left: '\\\\[', right: '\\\\]', display: true },
+        ],
+        throwOnError: false,
+    });
+});
+`.trim();
+
+export const Layout: FC<PropsWithChildren<{ math?: boolean }>> = ({ children, math }) => {
     return (
         <html lang="ja">
             <head>
@@ -76,6 +96,29 @@ export const Layout: FC = ({ children }) => {
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
                 <title>ru3の沈殿</title>
                 <style dangerouslySetInnerHTML={{ __html: styles }} />
+                {math && (
+                    <>
+                        <link
+                            rel="stylesheet"
+                            href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css"
+                            integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG"
+                            crossorigin="anonymous"
+                        />
+                        <script
+                            defer
+                            src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"
+                            integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE"
+                            crossorigin="anonymous"
+                        />
+                        <script
+                            defer
+                            src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"
+                            integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz"
+                            crossorigin="anonymous"
+                        />
+                        <script dangerouslySetInnerHTML={{ __html: katexInitScript }} />
+                    </>
+                )}
             </head>
             <body>
                 <header>

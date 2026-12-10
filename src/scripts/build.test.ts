@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    mkdtemp, rm, readFile, readdir, cp,
+    mkdtemp, rm, readFile, readdir, cp, mkdir, writeFile,
 } from 'node:fs/promises';
 import { tmpdir} from 'node:os';
 import { join } from 'node:path';
@@ -51,6 +51,32 @@ test('記事のJSONと画像を出力', async () =>{
             new URL('sample/index.html', outputDir),
         )
         assert.ok(html.toString().includes('<p>本文</p>'));
+    } finally {
+        await rm(temp, { recursive: true, force: true });
+    }
+})
+
+test('math: true の記事に math フラグを出力', async () => {
+    const temp = await mkdtemp(join(tmpdir(), 'blog-build-math-'));
+    const root = pathToFileURL(temp + '/');
+    const contentsDir = new URL('contents/', root);
+    const outputDir = new URL('generated/', root);
+    const articleDir = new URL('math-post/', contentsDir);
+
+    try {
+        await mkdir(articleDir, { recursive: true });
+        await writeFile(
+            new URL('index.md', articleDir),
+            "---\ntitle: 'math'\ndate: '2025-01-01'\nmath: true\n---\n\n$x^2$\n",
+        );
+
+        await build(contentsDir, outputDir);
+
+        const posts = JSON.parse(
+            await readFile(new URL('posts.json', outputDir), 'utf-8'),
+        );
+        assert.equal(posts.length, 1);
+        assert.equal(posts[0].math, true);
     } finally {
         await rm(temp, { recursive: true, force: true });
     }

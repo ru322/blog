@@ -11,6 +11,7 @@ export type Post = {
     date: string;
     tags: string[];
     visibility: Visibility;
+    math?: boolean;
 };
 
 type Frontmatter = {
@@ -20,6 +21,7 @@ type Frontmatter = {
     date?: string | Date;
     tags?: string[];
     visibility?: Visibility;
+    math?: boolean;
 };
 
 export async function build(contentsDir: URL, outputDir: URL) {
@@ -47,6 +49,7 @@ export async function build(contentsDir: URL, outputDir: URL) {
                 : frontmatter.date ?? '',
             tags: frontmatter.tags ?? [],
             visibility,
+            ...(frontmatter.math ? { math: true } : {}),
         });
 
         const articleDir = new URL(`${encodeURIComponent(slug)}/`, outputDir);

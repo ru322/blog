@@ -42,6 +42,8 @@ visibility: public
 - `chirashinoura` はチラシの裏ページに掲載します
 - `private` はビルド対象から除外します
 
+数式を使う記事ではフロントマターに `math: true` を指定します。指定した記事ページだけで KaTeX を読み込み、`$...$` と `$$...$$` を描画します。
+
 ## デプロイ
 
 Cloudflare Workers の Git 連携でデプロイするときは、ビルドコマンドに `pnpm run build` を指定します。記事のビルドでは Node.js の TypeScript 直接実行を使うため、ビルド環境には Node.js 24 以上を指定してください。
