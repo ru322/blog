@@ -66,9 +66,24 @@ blockquote {
     border-left: 3px solid #ccc;
     color: #555;
 }
+.katex-display { overflow-x: auto; overflow-y: hidden; }
 `.trim();
 
-export const Layout: FC = ({ children }) => {
+const katexInitScript = `
+document.addEventListener('DOMContentLoaded', () => {
+    renderMathInElement(document.querySelector('main') ?? document.body, {
+        delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\\\(', right: '\\\\)', display: false },
+            { left: '\\\\[', right: '\\\\]', display: true },
+        ],
+        throwOnError: false,
+    });
+});
+`.trim();
+
+export const Layout: FC<{ math?: boolean }> = ({ children, math }) => {
     return (
         <html lang="ja">
             <head>
@@ -76,6 +91,29 @@ export const Layout: FC = ({ children }) => {
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
                 <title>ru3の沈殿</title>
                 <style dangerouslySetInnerHTML={{ __html: styles }} />
+                {math && (
+                    <>
+                        <link
+                            rel="stylesheet"
+                            href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css"
+                            integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG"
+                            crossorigin="anonymous"
+                        />
+                        <script
+                            defer
+                            src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"
+                            integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE"
+                            crossorigin="anonymous"
+                        />
+                        <script
+                            defer
+                            src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"
+                            integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz"
+                            crossorigin="anonymous"
+                        />
+                        <script dangerouslySetInnerHTML={{ __html: katexInitScript }} />
+                    </>
+                )}
             </head>
             <body>
                 <header>

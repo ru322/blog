@@ -14,11 +14,17 @@ import {
     type Bindings,
 } from './lib/posts';
 
+declare module 'hono' {
+    interface ContextRenderer {
+        (content: string | Promise<string>, props?: { math?: boolean }): Response | Promise<Response>;
+    }
+}
+
 const app = new Hono<{ Bindings: Bindings }>();
 
-app.use('*', jsxRenderer(({ children }) => {
+app.use('*', jsxRenderer(({ children, math }) => {
     return (
-        <Layout children={children} />
+        <Layout math={math}>{children}</Layout>
     );
 }));
 
@@ -47,7 +53,7 @@ app.get('/posts/:slug', async (c) => {
         return c.notFound();
     }
 
-    return c.render(<PostPage post={post} html={await response.text()} />);
+    return c.render(<PostPage post={post} html={await response.text()} />, { math: post.math });
 });
 
 app.get('/tags', async (c) => {
