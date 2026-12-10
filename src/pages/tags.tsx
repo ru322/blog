@@ -1,4 +1,5 @@
 import type { FC } from 'hono/jsx';
+import { withBasePath } from '../lib/paths';
 
 type Tag = {
     name: string;
@@ -15,7 +16,7 @@ export const Tags: FC<{ tags: Tag[] }> = ({ tags }) => {
                 <ul>
                     {tags.map((tag) => (
                         <li key={tag.name}>
-                            <a href={`/tags/${encodeURIComponent(tag.name)}`}>{tag.name}</a> ({tag.count})
+                            <a href={withBasePath(`/tags/${encodeURIComponent(tag.name)}`)}>{tag.name}</a> ({tag.count})
                         </li>
                     ))}
                 </ul>

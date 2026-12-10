@@ -1,4 +1,5 @@
 import type { FC, PropsWithChildren } from 'hono/jsx';
+import { withBasePath } from '../lib/paths';
 
 const styles = `
 * { box-sizing: border-box; }
@@ -123,11 +124,11 @@ export const Layout: FC<PropsWithChildren<{ math?: boolean }>> = ({ children, ma
             <body>
                 <header>
                     <nav>
-                        <a href="/">Home</a>
-                        <a href="/posts">Blog</a>
-                        <a href="/tags">Tags</a>
-                        <a href="/chirashinoura">チラシの裏</a>
-                        <a href="/about">About Me</a>
+                        <a href={withBasePath('/')}>Home</a>
+                        <a href={withBasePath('/posts')}>Blog</a>
+                        <a href={withBasePath('/tags')}>Tags</a>
+                        <a href={withBasePath('/chirashinoura')}>チラシの裏</a>
+                        <a href={withBasePath('/about')}>About Me</a>
                     </nav>
                 </header>
                 <main>{children}</main>

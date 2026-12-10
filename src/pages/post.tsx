@@ -1,5 +1,6 @@
 import type { FC } from 'hono/jsx';
 import type { Post } from '../lib/posts';
+import { withBasePath } from '../lib/paths';
 
 export const PostPage: FC<{ post: Post; html: string }> = ({ post, html }) => {
     return (
@@ -12,7 +13,7 @@ export const PostPage: FC<{ post: Post; html: string }> = ({ post, html }) => {
                     <ul>
                         {post.tags.map((tag) => (
                             <li key={tag}>
-                                <a href={`/tags/${encodeURIComponent(tag)}`}>{tag}</a>
+                                <a href={withBasePath(`/tags/${encodeURIComponent(tag)}`)}>{tag}</a>
                             </li>
                         ))}
                     </ul>
