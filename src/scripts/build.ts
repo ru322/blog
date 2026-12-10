@@ -24,6 +24,74 @@ type Frontmatter = {
     math?: boolean;
 };
 
+function preserveExtraBlankLines(markdown: string): string {
+    const lines = markdown.replace(/\r\n/g, '\n').split('\n');
+    const result: string[] = [];
+    let fence: { char: string; length: number } | null = null;
+    let inMathBlock = false;
+    let blankCount = 0;
+
+    for (const line of lines) {
+        if (fence) {
+            result.push(line);
+            const closePattern = new RegExp(`^\\s*${fence.char}{${fence.length},}\\s*$`);
+            if (closePattern.test(line)) {
+                fence = null;
+            }
+            continue;
+        }
+
+        if (inMathBlock) {
+            result.push(line);
+            if (/^\s*\$\$\s*$/.test(line)) {
+                inMathBlock = false;
+            }
+            continue;
+        }
+
+        if (line.trim() === '') {
+            if (result.length > 0) {
+                blankCount++;
+            }
+            continue;
+        }
+
+        if (blankCount > 0) {
+            result.push('');
+            for (let i = 1; i < blankCount; i++) {
+                result.push('<br />');
+            }
+            if (blankCount > 1) {
+                result.push('');
+            }
+            blankCount = 0;
+        }
+
+        const fenceMatch = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+        if (fenceMatch && !(fenceMatch[1][0] === '`' && fenceMatch[2].includes('`'))) {
+            fence = { char: fenceMatch[1][0], length: fenceMatch[1].length };
+        } else if (/^\s*\$\$\s*$/.test(line)) {
+            inMathBlock = true;
+        }
+
+        result.push(line);
+    }
+
+    return result.join('\n');
+}
+
+function renderMarkdown(markdown: string): string {
+    return toHtml(preserveExtraBlankLines(markdown)).replace(
+        /<pre\b[^>]*>[\s\S]*?<\/pre>|<p>([\s\S]*?)<\/p>/g,
+        (match, paragraph?: string) => {
+            if (paragraph === undefined) {
+                return match;
+            }
+            return `<p>${paragraph.replace(/(?<!<br\s*\/?>)\n/g, '<br />\n')}</p>`;
+        },
+    );
+}
+
 export async function build(contentsDir: URL, outputDir: URL) {
     const posts: Post[] = [];
     const entries = await readdir(contentsDir, { withFileTypes: true });
@@ -54,7 +122,7 @@ export async function build(contentsDir: URL, outputDir: URL) {
 
         const articleDir = new URL(`${encodeURIComponent(slug)}/`, outputDir);
         await mkdir(articleDir, { recursive: true });
-        await writeFile(new URL('index.html', articleDir), toHtml(content));
+        await writeFile(new URL('index.html', articleDir), renderMarkdown(content));
 
         await cp(sourceDir, articleDir, {
             recursive: true,

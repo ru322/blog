@@ -81,3 +81,105 @@ test('math: true の記事に math フラグを出力', async () => {
         await rm(temp, { recursive: true, force: true });
     }
 })
+
+test('段落内の単一改行を <br /> に変換しコードブロックとネストリストは維持', async () => {
+    const temp = await mkdtemp(join(tmpdir(), 'blog-build-breaks-'));
+    const root = pathToFileURL(temp + '/');
+    const contentsDir = new URL('contents/', root);
+    const outputDir = new URL('generated/', root);
+    const articleDir = new URL('breaks-post/', contentsDir);
+
+    try {
+        await mkdir(articleDir, { recursive: true });
+        await writeFile(
+            new URL('index.md', articleDir),
+            [
+                '---',
+                "title: 'breaks'",
+                "date: '2026-01-01'",
+                '---',
+                '',
+                '1行目',
+                '2行目  ',
+                '3行目',
+                '',
+                '```',
+                'code1',
+                'code2',
+                '```',
+                '',
+                '- parent',
+                '  - child',
+                '',
+            ].join('\n'),
+        );
+
+        await build(contentsDir, outputDir);
+
+        const html = await readFile(
+            new URL('breaks-post/index.html', outputDir),
+            'utf-8',
+        );
+        assert.ok(html.includes('<p>1行目<br />\n2行目<br />\n3行目</p>'));
+        assert.ok(!html.includes('<br /><br />'));
+        assert.ok(html.includes('<pre><code>code1\ncode2\n</code></pre>'));
+        assert.ok(html.includes('<li>parent\n<ul>\n<li>child</li>\n</ul>\n</li>'));
+    } finally {
+        await rm(temp, { recursive: true, force: true });
+    }
+})
+
+test('2行以上の連続空行を <br /> で反映し先頭末尾とコードブロック内は維持', async () => {
+    const temp = await mkdtemp(join(tmpdir(), 'blog-build-blank-lines-'));
+    const root = pathToFileURL(temp + '/');
+    const contentsDir = new URL('contents/', root);
+    const outputDir = new URL('generated/', root);
+    const articleDir = new URL('blanks-post/', contentsDir);
+
+    try {
+        await mkdir(articleDir, { recursive: true });
+        await writeFile(
+            new URL('index.md', articleDir),
+            [
+                '---',
+                "title: 'blanks'",
+                "date: '2026-01-01'",
+                '---',
+                '',
+                '',
+                'A',
+                '',
+                'B',
+                '',
+                '',
+                'C',
+                '',
+                '',
+                '',
+                'D',
+                '',
+                '```',
+                'line1',
+                '',
+                '',
+                'line2',
+                '```',
+                '',
+                '',
+            ].join('\n'),
+        );
+
+        await build(contentsDir, outputDir);
+
+        const html = await readFile(
+            new URL('blanks-post/index.html', outputDir),
+            'utf-8',
+        );
+        assert.equal(
+            html,
+            '<p>A</p>\n<p>B</p>\n<br />\n<p>C</p>\n<br />\n<br />\n<p>D</p>\n<pre><code>line1\n\n\nline2\n</code></pre>\n',
+        );
+    } finally {
+        await rm(temp, { recursive: true, force: true });
+    }
+})
