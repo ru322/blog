@@ -48,9 +48,15 @@ section > article {
     margin-bottom: 1rem;
 }
 section > article h2 { margin-block: 0 0.25rem; }
+article > header {
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 0.75rem;
+    margin-bottom: 2rem;
+}
 article > ul, article > header > ul {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 0.5rem;
     list-style: none;
     margin-block: 0.4rem 0;
