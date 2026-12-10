@@ -2,6 +2,8 @@
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
     "moduleResolution": "Bundler",
     "strict": true,
     "skipLibCheck": true,
@@ -9,6 +11,9 @@
       "ESNext"
     ],
     "jsx": "react-jsx",
-    "jsxImportSource": "hono/jsx"
+    "jsxImportSource": "hono/jsx",
+    "types": [
+      "node"
+    ]
   },
 }
