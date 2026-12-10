@@ -42,21 +42,6 @@ h2 { font-size: 1.2rem; margin-top: 1.5rem; }
 h3 { font-size: 1.05rem; margin-top: 1.25rem; }
 p, ul, ol { margin-block: 0.6rem; }
 time { font-size: 0.875rem; color: #666; }
-section > article {
-    border-bottom: 1px dotted #ccc;
-    padding-bottom: 0.75rem;
-    margin-bottom: 1rem;
-}
-section > article h2 { margin-block: 0 0.25rem; }
-article > ul, article > header > ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    list-style: none;
-    margin-block: 0.4rem 0;
-    padding: 0;
-    font-size: 0.875rem;
-}
 img { max-width: 100%; height: auto; }
 pre {
     background: #f5f5f5;

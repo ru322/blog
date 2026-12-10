@@ -6,7 +6,7 @@ import {
 import { tmpdir} from 'node:os';
 import { join } from 'node:path';
 import {pathToFileURL} from 'node:url';
-import { build } from './build.ts';
+import { build, type Post } from './build.ts';
 
 test('記事のJSONと画像を出力', async () =>{
     const temp = await mkdtemp(join(tmpdir(), 'blog-build-'));
@@ -179,6 +179,48 @@ test('2行以上の連続空行を <br /> で反映し先頭末尾とコード�
             html,
             '<p>A</p>\n<p>B</p>\n<br />\n<p>C</p>\n<br />\n<br />\n<p>D</p>\n<pre><code>line1\n\n\nline2\n</code></pre>\n',
         );
+    } finally {
+        await rm(temp, { recursive: true, force: true });
+    }
+})
+
+test('updated の指定有無を posts.json に反映', async () => {
+    const temp = await mkdtemp(join(tmpdir(), 'blog-build-updated-'));
+    const root = pathToFileURL(temp + '/');
+    const contentsDir = new URL('contents/', root);
+    const outputDir = new URL('generated/', root);
+
+    try {
+        await mkdir(new URL('with-string/', contentsDir), { recursive: true });
+        await writeFile(
+            new URL('with-string/index.md', contentsDir),
+            "---\ntitle: 'string'\ndate: '2025-01-01'\nupdated: '2025-02-03'\n---\n\nbody\n",
+        );
+
+        await mkdir(new URL('with-date/', contentsDir), { recursive: true });
+        await writeFile(
+            new URL('with-date/index.md', contentsDir),
+            "---\ntitle: 'date'\ndate: 2025-01-02\nupdated: 2025-03-04\n---\n\nbody\n",
+        );
+
+        await mkdir(new URL('without-updated/', contentsDir), { recursive: true });
+        await writeFile(
+            new URL('without-updated/index.md', contentsDir),
+            "---\ntitle: 'none'\ndate: '2025-01-03'\n---\n\nbody\n",
+        );
+
+        await build(contentsDir, outputDir);
+
+        const posts = JSON.parse(
+            await readFile(new URL('posts.json', outputDir), 'utf-8'),
+        ) as Post[];
+        const bySlug = new Map(posts.map((post) => [post.slug, post]));
+
+        assert.equal(bySlug.get('with-string')?.updated, '2025-02-03');
+        assert.equal(bySlug.get('with-date')?.updated, '2025-03-04');
+        const withoutUpdated = bySlug.get('without-updated');
+        assert.ok(withoutUpdated);
+        assert.equal('updated' in withoutUpdated, false);
     } finally {
         await rm(temp, { recursive: true, force: true });
     }
