@@ -4,8 +4,13 @@ const styles = `
 * { box-sizing: border-box; }
 body {
     max-width: 720px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
     margin: 0 auto;
-    padding: 1.5rem clamp(1rem, 4vw, 2rem) 3rem;
+    padding: 1.5rem clamp(1rem, 4vw, 2rem) 2rem;
     background: #fff;
     color: #222;
     font-family: system-ui, -apple-system, sans-serif;
