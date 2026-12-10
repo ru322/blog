@@ -24,6 +24,18 @@ type Frontmatter = {
     math?: boolean;
 };
 
+function renderMarkdown(markdown: string): string {
+    return toHtml(markdown).replace(
+        /<pre\b[^>]*>[\s\S]*?<\/pre>|<p>([\s\S]*?)<\/p>/g,
+        (match, paragraph?: string) => {
+            if (paragraph === undefined) {
+                return match;
+            }
+            return `<p>${paragraph.replace(/(?<!<br\s*\/?>)\n/g, '<br />\n')}</p>`;
+        },
+    );
+}
+
 export async function build(contentsDir: URL, outputDir: URL) {
     const posts: Post[] = [];
     const entries = await readdir(contentsDir, { withFileTypes: true });
@@ -54,7 +66,7 @@ export async function build(contentsDir: URL, outputDir: URL) {
 
         const articleDir = new URL(`${encodeURIComponent(slug)}/`, outputDir);
         await mkdir(articleDir, { recursive: true });
-        await writeFile(new URL('index.html', articleDir), toHtml(content));
+        await writeFile(new URL('index.html', articleDir), renderMarkdown(content));
 
         await cp(sourceDir, articleDir, {
             recursive: true,

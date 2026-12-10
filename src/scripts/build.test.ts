@@ -81,3 +81,50 @@ test('math: true の記事に math フラグを出力', async () => {
         await rm(temp, { recursive: true, force: true });
     }
 })
+
+test('段落内の単一改行を <br /> に変換しコードブロックとネストリストは維持', async () => {
+    const temp = await mkdtemp(join(tmpdir(), 'blog-build-breaks-'));
+    const root = pathToFileURL(temp + '/');
+    const contentsDir = new URL('contents/', root);
+    const outputDir = new URL('generated/', root);
+    const articleDir = new URL('breaks-post/', contentsDir);
+
+    try {
+        await mkdir(articleDir, { recursive: true });
+        await writeFile(
+            new URL('index.md', articleDir),
+            [
+                '---',
+                "title: 'breaks'",
+                "date: '2026-01-01'",
+                '---',
+                '',
+                '1行目',
+                '2行目  ',
+                '3行目',
+                '',
+                '```',
+                'code1',
+                'code2',
+                '```',
+                '',
+                '- parent',
+                '  - child',
+                '',
+            ].join('\n'),
+        );
+
+        await build(contentsDir, outputDir);
+
+        const html = await readFile(
+            new URL('breaks-post/index.html', outputDir),
+            'utf-8',
+        );
+        assert.ok(html.includes('<p>1行目<br />\n2行目<br />\n3行目</p>'));
+        assert.ok(!html.includes('<br /><br />'));
+        assert.ok(html.includes('<pre><code>code1\ncode2\n</code></pre>'));
+        assert.ok(html.includes('<li>parent\n<ul>\n<li>child</li>\n</ul>\n</li>'));
+    } finally {
+        await rm(temp, { recursive: true, force: true });
+    }
+})
