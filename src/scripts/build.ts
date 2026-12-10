@@ -9,6 +9,7 @@ export type Post = {
     title: string;
     description: string;
     date: string;
+    updated?: string;
     tags: string[];
     visibility: Visibility;
     math?: boolean;
@@ -19,10 +20,18 @@ type Frontmatter = {
     title?: string;
     description?: string;
     date?: string | Date;
+    updated?: string | Date;
     tags?: string[];
     visibility?: Visibility;
     math?: boolean;
 };
+
+function formatDate(value?: string | Date): string {
+    if (value instanceof Date) {
+        return value.toISOString().slice(0, 10);
+    }
+    return value ?? '';
+}
 
 function preserveExtraBlankLines(markdown: string): string {
     const lines = markdown.replace(/\r\n/g, '\n').split('\n');
@@ -108,13 +117,14 @@ export async function build(contentsDir: URL, outputDir: URL) {
 
         if (visibility === 'private') continue;
 
+        const updated = formatDate(frontmatter.updated);
+
         posts.push({
             slug,
             title: frontmatter.title ?? slug,
             description: frontmatter.description ?? '',
-            date: frontmatter.date instanceof Date
-                ? frontmatter.date.toISOString().slice(0, 10)
-                : frontmatter.date ?? '',
+            date: formatDate(frontmatter.date),
+            ...(updated ? { updated } : {}),
             tags: frontmatter.tags ?? [],
             visibility,
             ...(frontmatter.math ? { math: true } : {}),

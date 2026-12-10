@@ -7,7 +7,14 @@ export const PostPage: FC<{ post: Post; html: string }> = ({ post, html }) => {
         <article>
             <header>
                 <h1>{post.title}</h1>
-                <time datetime={post.date}>{post.date}</time>
+                <p>
+                    公開: <time datetime={post.date}>{post.date}</time>
+                    {post.updated && (
+                        <>
+                            {' / '}更新: <time datetime={post.updated}>{post.updated}</time>
+                        </>
+                    )}
+                </p>
                 {post.description && <p>{post.description}</p>}
                 {post.tags.length > 0 && (
                     <ul>
