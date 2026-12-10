@@ -51,7 +51,7 @@ section > article h2 { margin-block: 0 0.25rem; }
 article > header {
     margin-bottom: 2rem;
 }
-article > header > h1 + p,
+article > header > p:has(time),
 article > time {
     display: block;
     text-align: right;
