@@ -1,22 +1,88 @@
 import type { FC } from 'hono/jsx';
 
+const styles = `
+* { box-sizing: border-box; }
+body {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 1.5rem clamp(1rem, 4vw, 2rem) 3rem;
+    background: #fff;
+    color: #222;
+    font-family: system-ui, -apple-system, sans-serif;
+    line-height: 1.75;
+    overflow-wrap: break-word;
+}
+a { color: #0044cc; }
+a:visited { color: #551a8b; }
+body > header {
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 0.75rem;
+    margin-bottom: 2rem;
+}
+body > header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+}
+body > footer {
+    border-top: 1px solid #ccc;
+    margin-top: 3rem;
+    padding-top: 1rem;
+    font-size: 0.875rem;
+    color: #666;
+}
+h1 { font-size: 1.5rem; border-bottom: 1px solid #ddd; padding-bottom: 0.25rem; }
+h2 { font-size: 1.2rem; margin-top: 1.75rem; }
+h3 { font-size: 1.05rem; margin-top: 1.5rem; }
+time { font-size: 0.875rem; color: #666; }
+section > article {
+    border-bottom: 1px dotted #ccc;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+}
+article > ul, article > header > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    font-size: 0.875rem;
+}
+img { max-width: 100%; height: auto; }
+pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    line-height: 1.5;
+}
+code { font-family: ui-monospace, monospace; font-size: 0.9em; }
+blockquote {
+    margin-inline: 0;
+    padding-left: 1rem;
+    border-left: 3px solid #ccc;
+    color: #555;
+}
+`.trim();
+
 export const Layout: FC = ({ children }) => {
     return (
-        <html>
+        <html lang="ja">
             <head>
                 <meta charSet="UTF-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
                 <title>ru3の沈殿</title>
+                <style dangerouslySetInnerHTML={{ __html: styles }} />
             </head>
             <body>
                 <header>
-                    <div>
-                        <a href="/">Home</a >
+                    <nav>
+                        <a href="/">Home</a>
                         <a href="/posts">Blog</a>
                         <a href="/tags">Tags</a>
                         <a href="/chirashinoura">チラシの裏</a>
                         <a href="/about">About Me</a>
-                    </div>
+                    </nav>
                 </header>
                 <main>{children}</main>
                 <footer>
