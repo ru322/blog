@@ -13,6 +13,7 @@ import {
     publicPosts,
     type Bindings,
 } from './lib/posts';
+import { BASE_PATH } from './lib/paths';
 
 declare module 'hono' {
     interface ContextRenderer {
@@ -20,7 +21,7 @@ declare module 'hono' {
     }
 }
 
-const app = new Hono<{ Bindings: Bindings }>();
+const app = new Hono<{ Bindings: Bindings }>({ strict: false });
 
 app.use('*', jsxRenderer(({ children, math }) => {
     return (
@@ -28,17 +29,19 @@ app.use('*', jsxRenderer(({ children, math }) => {
     );
 }));
 
-app.get('/', async (c) => {
+const blog = app.basePath(BASE_PATH);
+
+blog.get('/', async (c) => {
     const posts = publicPosts(await loadPosts(c));
     return c.render(<Home posts={posts} />);
 });
 
-app.get('/posts', async (c) => {
+blog.get('/posts', async (c) => {
     const posts = publicPosts(await loadPosts(c));
     return c.render(<PostList posts={posts} />);
 });
 
-app.get('/posts/:slug', async (c) => {
+blog.get('/posts/:slug', async (c) => {
     const slug = c.req.param('slug');
     const post = (await loadPosts(c)).find((post) => post.slug === slug);
 
@@ -57,35 +60,41 @@ app.get('/posts/:slug', async (c) => {
 });
 
 
-app.get('/tags', async (c) => {
+blog.get('/tags', async (c) => {
     const tags = countTags(publicPosts(await loadPosts(c)));
     return c.render(<Tags tags={tags} />);
 });
 
-app.get('/tags/:tag', async (c) => {
+blog.get('/tags/:tag', async (c) => {
     const tag = c.req.param('tag');
     const posts = publicPosts(await loadPosts(c))
         .filter((post) => post.tags.includes(tag));
     return c.render(<PostList posts={posts} heading={`#${tag} の記事`} />);
 });
 
-app.get('/chirashinoura', async (c) => {
+blog.get('/chirashinoura', async (c) => {
     const posts = (await loadPosts(c))
         .filter((post) => post.visibility === 'chirashinoura');
     return c.render(<PostList posts={posts} heading="チラシの裏" />);
 });
 
-app.get('/about', (c) => {
+blog.get('/about', (c) => {
     return c.render(<About />);
 });
 
-app.get('*', async (c) => {
-    const { pathname } = new URL(c.req.url);
-    if (pathname.endsWith('/index.html')) {
+blog.get('*', async (c) => {
+    const assetUrl = new URL(c.req.url);
+    if (!assetUrl.pathname.startsWith(`${BASE_PATH}/`)) {
         return c.notFound();
     }
 
-    const response = await c.env.ASSETS.fetch(c.req.raw);
+    const assetPath = assetUrl.pathname.slice(BASE_PATH.length);
+    if (assetPath.endsWith('/index.html')) {
+        return c.notFound();
+    }
+
+    assetUrl.pathname = assetPath;
+    const response = await c.env.ASSETS.fetch(new Request(assetUrl, c.req.raw));
     if (response.status !== 404) {
         return response;
     }

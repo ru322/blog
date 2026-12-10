@@ -1,4 +1,5 @@
 import type { Post } from '../lib/posts';
+import { withBasePath } from '../lib/paths';
 
 type PostListProps = {
     posts: Post[];
@@ -15,7 +16,7 @@ export default function PostList({ posts, heading = '記事一覧' }: PostListPr
                 posts.map((post) => (
                     <article key={post.slug}>
                         <h2>
-                            <a href={`/posts/${encodeURIComponent(post.slug)}`}>{post.title}</a>
+                            <a href={withBasePath(`/posts/${encodeURIComponent(post.slug)}`)}>{post.title}</a>
                         </h2>
                         <time datetime={post.date}>{post.date}</time>
                         {post.description && <p>{post.description}</p>}
@@ -23,7 +24,7 @@ export default function PostList({ posts, heading = '記事一覧' }: PostListPr
                             <ul>
                                 {post.tags.map((tag) => (
                                     <li key={tag}>
-                                        <a href={`/tags/${encodeURIComponent(tag)}`}>{tag}</a>
+                                        <a href={withBasePath(`/tags/${encodeURIComponent(tag)}`)}>{tag}</a>
                                     </li>
                                 ))}
                             </ul>

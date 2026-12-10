@@ -7,7 +7,17 @@
     "directory": "./src/generated",
     "binding": "ASSETS",
     "run_worker_first": true
-  }
+  },
+  "routes": [
+    {
+      "pattern": "002b36.dev/~ru322/blog",
+      "zone_name": "002b36.dev"
+    },
+    {
+      "pattern": "002b36.dev/~ru322/blog/*",
+      "zone_name": "002b36.dev"
+    }
+  ]
   // "compatibility_flags": [
   //   "nodejs_compat"
   // ],
