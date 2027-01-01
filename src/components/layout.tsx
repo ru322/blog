@@ -1,5 +1,16 @@
 import type { FC, PropsWithChildren } from 'hono/jsx';
-import { withBasePath } from '../lib/paths';
+import { withBasePath, withSiteOrigin } from '../lib/paths';
+
+const SITE_TITLE = 'ru3の沈殿';
+const SITE_DESCRIPTION = '思っていることの0.001くらいの内容がここにあります。たぶん';
+
+export type LayoutProps = {
+    title?: string;
+    description?: string;
+    path?: string;
+    type?: 'website' | 'article';
+    math?: boolean;
+};
 
 const styles = `
 * { box-sizing: border-box; }
@@ -74,13 +85,33 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 `.trim();
 
-export const Layout: FC<PropsWithChildren<{ math?: boolean }>> = ({ children, math }) => {
+export const Layout: FC<PropsWithChildren<LayoutProps>> = ({
+    children,
+    title,
+    description,
+    path,
+    type = 'website',
+    math,
+}) => {
+    const pageTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
+    const ogTitle = title ?? SITE_TITLE;
+    const metaDescription = description || SITE_DESCRIPTION;
+    const ogUrl = path ? withSiteOrigin(path) : undefined;
+
     return (
         <html lang="ja">
             <head>
                 <meta charSet="UTF-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
-                <title>ru3の沈殿</title>
+                <title>{pageTitle}</title>
+                <meta name="description" content={metaDescription} />
+                <meta property="og:site_name" content={SITE_TITLE} />
+                <meta property="og:type" content={type} />
+                <meta property="og:title" content={ogTitle} />
+                <meta property="og:description" content={metaDescription} />
+                {ogUrl && <meta property="og:url" content={ogUrl} />}
+                <meta property="og:locale" content="ja_JP" />
+                <meta name="twitter:card" content="summary" />
                 <style dangerouslySetInnerHTML={{ __html: styles }} />
                 {math && (
                     <>
