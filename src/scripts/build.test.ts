@@ -7,6 +7,7 @@ import { tmpdir} from 'node:os';
 import { join } from 'node:path';
 import {pathToFileURL} from 'node:url';
 import { build, type Post } from './build.ts';
+import { withBasePath } from '../lib/paths.ts';
 
 test('記事のJSONと画像を出力', async () =>{
     const temp = await mkdtemp(join(tmpdir(), 'blog-build-'));
@@ -221,6 +222,50 @@ test('updated の指定有無を posts.json に反映', async () => {
         const withoutUpdated = bySlug.get('without-updated');
         assert.ok(withoutUpdated);
         assert.equal('updated' in withoutUpdated, false);
+    } finally {
+        await rm(temp, { recursive: true, force: true });
+    }
+})
+
+test('記事内の相対パス画像 src を BASE_PATH と slug 付きに書き換え、外部・絶対パスは維持', async () => {
+    const temp = await mkdtemp(join(tmpdir(), 'blog-build-img-'));
+    const root = pathToFileURL(temp + '/');
+    const contentsDir = new URL('contents/', root);
+    const outputDir = new URL('generated/', root);
+    const articleDir = new URL('img-post/', contentsDir);
+
+    try {
+        await mkdir(articleDir, { recursive: true });
+        await writeFile(
+            new URL('index.md', articleDir),
+            [
+                '---',
+                "title: 'images'",
+                "date: '2026-01-01'",
+                '---',
+                '',
+                '![](img/a.png)',
+                '![](./img/b.jpg)',
+                '![](https://example.com/c.png)',
+                '![](/absolute/d.png)',
+                '<img alt="raw" src="img/e.webp" />',
+                '<img src="data:image/png;base64,AAAA" alt="" />',
+                '',
+            ].join('\n'),
+        );
+
+        await build(contentsDir, outputDir);
+
+        const html = await readFile(
+            new URL('img-post/index.html', outputDir),
+            'utf-8',
+        );
+        assert.ok(html.includes(`src="${withBasePath('/img-post/img/a.png')}"`));
+        assert.ok(html.includes(`src="${withBasePath('/img-post/img/b.jpg')}"`));
+        assert.ok(html.includes('src="https://example.com/c.png"'));
+        assert.ok(html.includes('src="/absolute/d.png"'));
+        assert.ok(html.includes(`src="${withBasePath('/img-post/img/e.webp')}"`));
+        assert.ok(html.includes('src="data:image/png;base64,AAAA"'));
     } finally {
         await rm(temp, { recursive: true, force: true });
     }

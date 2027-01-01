@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir, readdir, cp, stat } from 'node:fs/promises';
 import { toHtml } from '@mizchi/markdown';
 import matter from 'gray-matter';
+import { withBasePath } from '../lib/paths.ts';
 
 export type Visibility = 'public' | 'chirashinoura' | 'private';
 
@@ -89,8 +90,25 @@ function preserveExtraBlankLines(markdown: string): string {
     return result.join('\n');
 }
 
-function renderMarkdown(markdown: string): string {
-    return toHtml(preserveExtraBlankLines(markdown)).replace(
+const NON_RELATIVE_SRC = /^(?:[a-zA-Z][a-zA-Z\d+\-.]*:|\/|#)/;
+
+function rewriteImageSources(html: string, slug: string): string {
+    const base = `https://example.invalid/${encodeURIComponent(slug)}/`;
+    return html.replace(
+        /<img\b([^>]*?\s)src=(["'])([^"']+)\2/gi,
+        (match, before: string, quote: string, src: string) => {
+            if (NON_RELATIVE_SRC.test(src.trim())) {
+                return match;
+            }
+            const resolved = new URL(src, base);
+            const rewritten = withBasePath(`${resolved.pathname}${resolved.search}${resolved.hash}`);
+            return `<img${before}src=${quote}${rewritten}${quote}`;
+        },
+    );
+}
+
+function renderMarkdown(markdown: string, slug: string): string {
+    const html = toHtml(preserveExtraBlankLines(markdown)).replace(
         /<pre\b[^>]*>[\s\S]*?<\/pre>|<p>([\s\S]*?)<\/p>/g,
         (match, paragraph?: string) => {
             if (paragraph === undefined) {
@@ -99,6 +117,7 @@ function renderMarkdown(markdown: string): string {
             return `<p>${paragraph.replace(/(?<!<br\s*\/?>)\n/g, '<br />\n')}</p>`;
         },
     );
+    return rewriteImageSources(html, slug);
 }
 
 export async function build(contentsDir: URL, outputDir: URL) {
@@ -132,7 +151,7 @@ export async function build(contentsDir: URL, outputDir: URL) {
 
         const articleDir = new URL(`${encodeURIComponent(slug)}/`, outputDir);
         await mkdir(articleDir, { recursive: true });
-        await writeFile(new URL('index.html', articleDir), renderMarkdown(content));
+        await writeFile(new URL('index.html', articleDir), renderMarkdown(content, slug));
 
         await cp(sourceDir, articleDir, {
             recursive: true,
